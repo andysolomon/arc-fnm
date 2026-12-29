@@ -6,7 +6,14 @@
  */
 
 import { simulateGameLog } from '@arc-sim/core';
-import type { PbpGameInput, TeamSimProfile } from '@arc-sim/core';
+import type {
+  PbpDrive,
+  PbpDriveEndReason,
+  PbpGameInput,
+  PbpGameLog,
+  PbpPlay,
+  TeamSimProfile,
+} from '@arc-sim/core';
 
 import {
   deriveFridaySimInput,
@@ -39,6 +46,12 @@ export interface FridayPlayByPlayResult {
   readonly playCount: number;
   readonly injuriesModelled: boolean;
 }
+
+/** The engine's record of a Friday, for the modules that may not import it. */
+export type FridayGameLog = PbpGameLog;
+export type FridayDrive = PbpDrive;
+export type FridayDriveEndReason = PbpDriveEndReason;
+export type FridayPlay = PbpPlay;
 
 export function usesPlayByPlayFriday(scenario: WeekScenario): boolean {
   return scenario.weekNumber !== CANONICAL_TEACHING_WEEK;
@@ -81,6 +94,21 @@ export function toEngineInput(input: FridaySimInput): PbpGameInput {
 }
 
 /**
+ * Every drive and play of a seeded play-by-play Friday. Throws for the
+ * canonical teaching week. Does not take the field or write WeekState.
+ */
+export function nonCanonicalFridayLog(
+  state: WeekState,
+  scenario: WeekScenario,
+): FridayGameLog {
+  if (!usesPlayByPlayFriday(scenario)) {
+    throw new CanonicalWeekMatchDayError();
+  }
+  const input = deriveFridaySimInput(state, scenario);
+  return simulateGameLog(toEngineInput(input));
+}
+
+/**
  * Run a seeded play-by-play Friday. Throws for the canonical teaching week.
  * Does not take the field or write WeekState.
  */
@@ -88,11 +116,7 @@ export function simulateNonCanonicalFriday(
   state: WeekState,
   scenario: WeekScenario,
 ): FridayPlayByPlayResult {
-  if (!usesPlayByPlayFriday(scenario)) {
-    throw new CanonicalWeekMatchDayError();
-  }
-  const input = deriveFridaySimInput(state, scenario);
-  const log = simulateGameLog(toEngineInput(input));
+  const log = nonCanonicalFridayLog(state, scenario);
   const playCount = log.drives.reduce(
     (count, drive) => count + drive.plays.length,
     0,

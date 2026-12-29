@@ -49,3 +49,11 @@ until School Approval exists.
 Week 8 vs Central Catholic is the canonical teaching path (scripted 20–3 Match
 Day). After Close Saturday, Week 9 at Riverside is playable with unique film
 and a derived Friday. `Reset week` confirms first when lessons are saved.
+
+## Friday recap charts
+
+`src/domain/fridayRecap.ts` writes a play-by-play Friday out as chart sources
+for the `arc-sport-chart` skill in `andysolomon/arc-skills`: the score by
+quarter, the lead through the game, every drive, and the two teams' numbers,
+alone or as one story. It draws nothing, and no screen calls it yet. Canonical
+Week 8 has no engine log, so it has no recap.

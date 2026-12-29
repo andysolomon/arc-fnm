@@ -47,8 +47,46 @@ declare module '@arc-sim/core' {
     features?: PbpFeatureGates;
   }
 
+  export type PbpDriveEndReason =
+    | 'touchdown'
+    | 'field_goal'
+    | 'punt'
+    | 'turnover'
+    | 'end_of_half'
+    | 'end_of_game'
+    | 'downs'
+    | 'missed_field_goal';
+
+  /** The fields of a play that Friday Night Manager reads. The engine has more. */
+  export interface PbpPlay {
+    quarter: number;
+    /** Seconds left in the quarter as the play began. */
+    clockSeconds: number;
+    offenseTeamId: string;
+    defenseTeamId: string;
+    playType: string;
+    distance: number;
+    /** Yards from the offense's own goal line, 0 to 100. */
+    fieldPosition: number;
+    yardsGained: number;
+    isScoring: boolean;
+    pointsScored: number;
+    isTurnover: boolean;
+    defensivePoints?: number;
+    penalty?: {
+      yards: number;
+      onOffense: boolean;
+      accepted: boolean;
+      negatesPlay: boolean;
+    };
+  }
+
   export interface PbpDrive {
-    plays: readonly unknown[];
+    teamId: string;
+    startQuarter: number;
+    startFieldPosition: number;
+    endReason: PbpDriveEndReason;
+    plays: readonly PbpPlay[];
   }
 
   export interface PbpGameLog {
@@ -58,6 +96,7 @@ declare module '@arc-sim/core' {
     homeScore: number;
     awayScore: number;
     drives: readonly PbpDrive[];
+    features?: PbpFeatureGates;
     injuries?: readonly unknown[];
   }
 
